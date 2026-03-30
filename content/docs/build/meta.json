@@ -1,0 +1,11 @@
+{
+  "pages": [
+    "targets",
+    "native-mode",
+    "bundle-mode",
+    "assets",
+    "native-addons",
+    "snapshot-filesystem",
+    "compression"
+  ]
+}

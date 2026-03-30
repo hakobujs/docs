@@ -1,0 +1,83 @@
+---
+title: Installation
+description: Install Hakobu via npm, pnpm, yarn, or bun.
+---
+
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+import { Callout } from 'fumadocs-ui/components/callout';
+
+## Prerequisites
+
+Hakobu requires **Node.js 24.x** or later.
+
+```bash
+node --version
+# v24.x.x
+```
+
+## Install as a Dev Dependency
+
+The recommended approach is to install Hakobu as a dev dependency in your project:
+
+<Tabs items={['npm', 'pnpm', 'yarn', 'bun']}>
+  <Tab value="npm">
+    ```bash
+    npm install @hakobu/hakobu --save-dev
+    ```
+  </Tab>
+  <Tab value="pnpm">
+    ```bash
+    pnpm add @hakobu/hakobu -D
+    ```
+  </Tab>
+  <Tab value="yarn">
+    ```bash
+    yarn add @hakobu/hakobu --dev
+    ```
+  </Tab>
+  <Tab value="bun">
+    ```bash
+    bun add @hakobu/hakobu -D
+    ```
+  </Tab>
+</Tabs>
+
+Then add a build script to your `package.json`:
+
+```json title="package.json"
+{
+  "scripts": {
+    "build:exe": "hakobu ."
+  }
+}
+```
+
+## Global Install
+
+If you prefer to use Hakobu across multiple projects without adding it to each one:
+
+```bash
+npm install -g @hakobu/hakobu
+```
+
+## Verify Installation
+
+After installing, confirm Hakobu is available:
+
+```bash
+hakobu --version
+```
+
+<Callout type="info">
+  When installed as a dev dependency, use `npx hakobu` or run it through a package.json script. The global install makes the `hakobu` command available directly in your shell.
+</Callout>
+
+## Using npx Without Installing
+
+You can also run Hakobu without installing it at all:
+
+```bash
+npx @hakobu/hakobu .
+```
+
+This downloads and runs the latest version on the fly.

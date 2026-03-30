@@ -1,0 +1,43 @@
+---
+title: Introduction
+description: Hakobu is the modern Node.js packager — the successor to @yao-pkg/pkg. Package your app into a standalone cross-platform binary.
+---
+
+import { Cards, Card } from 'fumadocs-ui/components/card';
+
+Hakobu is **the modern Node.js packager -- the successor to `@yao-pkg/pkg`**. It packages your Node.js applications into standalone executables that run on any machine, even without Node.js installed.
+
+## Why Hakobu?
+
+- **Cross-platform builds** -- Target Linux, macOS, and Windows from a single machine
+- **ESM + CJS support** -- Native ESM with `"type": "module"`, CommonJS, and mixed ESM/CJS with `createRequire()` all work out of the box
+- **Rolldown bundler built-in** -- Optional `--bundle` mode for TypeScript and monorepo projects, powered by Rolldown
+- **Snapshot filesystem** -- Your source files, assets, and dependencies are embedded in a virtual filesystem inside the binary
+- **V8 snapshots for instant startup** -- Pre-initialized heap snapshots eliminate cold-start overhead
+- **Native addon support** -- `.node` files are detected and included automatically
+- **Code signing** -- Built-in macOS and Windows code signing for distribution-ready binaries
+
+## Quick Example
+
+Package the current project for the host platform:
+
+```bash
+npx @hakobu/hakobu .
+```
+
+Or target a specific platform:
+
+```bash
+npx @hakobu/hakobu . --target node24-linux-x64 --output ./dist/my-app
+```
+
+The resulting binary is fully self-contained and ready to distribute.
+
+## Next Steps
+
+<Cards>
+  <Card title="Installation" href="/docs/installation" description="Install Hakobu via npm, pnpm, yarn, or bun." />
+  <Card title="Quick Start" href="/docs/quick-start" description="Package your first app into an executable in under 5 minutes." />
+  <Card title="Build Targets" href="/docs/build/targets" description="Learn about target platforms and architectures." />
+  <Card title="Migration from pkg" href="/docs/guides/migration-from-pkg" description="Coming from @yao-pkg/pkg? See what changed." />
+</Cards>

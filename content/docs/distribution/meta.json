@@ -1,0 +1,9 @@
+{
+  "pages": [
+    "cross-platform",
+    "macos-signing",
+    "windows-signing",
+    "linux-packaging",
+    "ci-cd"
+  ]
+}

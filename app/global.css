@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+:root {
+  --hakobu-hbg: #16171d;
+  --hakobu-hyellow: #facc15;
+  --hakobu-hprimary: #b39aff;
+  --hakobu-htext: #ffffff;
+
+  --color-fd-primary: #facc15;
+  --color-fd-primary-foreground: #16171d;
+  --color-fd-ring: #facc15;
+}
+
+.dark {
+  --color-fd-primary: #facc15;
+  --color-fd-primary-foreground: #16171d;
+  --color-fd-ring: #facc15;
+}
+
+::selection {
+  background: rgba(250, 204, 21, 0.3);
+  color: #facc15;
+}

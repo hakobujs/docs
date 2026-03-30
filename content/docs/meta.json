@@ -1,0 +1,19 @@
+{
+  "pages": [
+    "index",
+    "installation",
+    "quick-start",
+    "llms-txt",
+    "agent-skill",
+    "---Configuration---",
+    "...configuration",
+    "---Build---",
+    "...build",
+    "---Distribution---",
+    "...distribution",
+    "---API Reference---",
+    "...api",
+    "---Guides---",
+    "...guides"
+  ]
+}

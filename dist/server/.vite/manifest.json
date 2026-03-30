@@ -1,0 +1,31 @@
+{
+  "/Users/devoresyah/Documents/hakobujs/hakobujs-docs/node_modules/@vercel/og/dist/resvg.wasm": {
+    "file": "assets/resvg-Cjh1zH0p.wasm",
+    "src": "/Users/devoresyah/Documents/hakobujs/hakobujs-docs/node_modules/@vercel/og/dist/resvg.wasm"
+  },
+  "node_modules/react-dom/server.react-server.js": {
+    "file": "assets/server.react-server-CENK6D1j.js",
+    "name": "server.react-server",
+    "src": "node_modules/react-dom/server.react-server.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vinext/dist/shims/og.js": {
+    "file": "assets/og--ydUvv3h.js",
+    "name": "og",
+    "src": "node_modules/vinext/dist/shims/og.js",
+    "isDynamicEntry": true
+  },
+  "virtual:cloudflare/worker-entry": {
+    "file": "index.js",
+    "name": "index",
+    "src": "virtual:cloudflare/worker-entry",
+    "isEntry": true,
+    "dynamicImports": [
+      "node_modules/react-dom/server.react-server.js",
+      "node_modules/vinext/dist/shims/og.js"
+    ],
+    "css": [
+      "assets/index-DS7QvJkY.css"
+    ]
+  }
+}

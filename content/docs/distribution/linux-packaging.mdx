@@ -1,0 +1,80 @@
+---
+title: Linux AppDir & AppImage
+description: Package your Hakobu binary as an AppDir or AppImage for Linux distribution.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+## Overview
+
+While Hakobu produces standalone Linux executables that run directly, you may want to distribute them using standard Linux packaging formats. Hakobu supports two packaging modes for Linux: **AppDir** and **AppImage**.
+
+## AppDir
+
+An AppDir is a self-contained directory structure that follows the [AppDir specification](https://docs.appimage.org/reference/appdir.html). Use the `--appdir` flag to produce an AppDir instead of a single executable:
+
+```bash
+hakobu ./my-app --target node24-linux-x64 --output ./dist/MyApp.AppDir --appdir
+```
+
+This produces the following directory structure:
+
+```
+MyApp.AppDir/
+├── AppRun              # Symlink to the executable
+├── my-app.desktop      # Desktop entry file
+├── my-app.png          # Application icon (if --icon is provided)
+└── usr/
+    └── bin/
+        └── my-app      # The Hakobu executable
+```
+
+The `AppRun` entry point symlinks to `usr/bin/my-app`, so the AppDir can be executed directly:
+
+```bash
+./MyApp.AppDir/AppRun
+```
+
+<Callout type="info">
+  If you provide an `--icon` flag with a PNG file, Hakobu places it at the root of the AppDir for desktop integration. The `.desktop` file is generated automatically from your package.json metadata.
+</Callout>
+
+## AppImage
+
+An AppImage bundles the AppDir into a single portable file that runs on most Linux distributions without installation. Use the `--appimage` flag:
+
+```bash
+hakobu ./my-app --target node24-linux-x64 --output ./dist/MyApp.AppImage --appimage
+```
+
+Hakobu creates the AppDir internally and then packages it into an AppImage using [appimagetool](https://github.com/AppImage/appimagetool). The result is a single executable file:
+
+```bash
+chmod +x ./dist/MyApp.AppImage
+./dist/MyApp.AppImage
+```
+
+<Callout type="warn">
+  The `--appimage` flag requires `appimagetool` to be available on your system or CI runner. Install it from the [AppImage releases](https://github.com/AppImage/appimagetool/releases) page.
+</Callout>
+
+## When to Use Each Format
+
+| Format | Use Case |
+|--------|----------|
+| Raw executable | Servers, CLI tools, Docker containers, embedded systems |
+| AppDir | Development, custom packaging pipelines, Flatpak/Snap input |
+| AppImage | Desktop app distribution, portable Linux apps |
+
+## Combining with Multi-Target Builds
+
+AppDir and AppImage flags apply only to Linux targets. When building for multiple platforms, Hakobu applies these flags to the Linux targets and ignores them for Windows and macOS:
+
+```bash
+hakobu ./my-app \
+  --target node24-linux-x64,node24-win-x64,node24-macos-arm64 \
+  --output ./dist/ \
+  --appimage
+```
+
+This produces an AppImage for `linux-x64`, a standard `.exe` for `win-x64`, and a standard binary for `macos-arm64`.

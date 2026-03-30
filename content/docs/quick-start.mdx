@@ -1,0 +1,91 @@
+---
+title: Quick Start
+description: Package your first Node.js app into a standalone executable in under 5 minutes.
+---
+
+import { Steps, Step } from 'fumadocs-ui/components/steps';
+import { Callout } from 'fumadocs-ui/components/callout';
+import { Cards, Card } from 'fumadocs-ui/components/card';
+
+## Package Your First App
+
+<Steps>
+
+<Step>
+### Create a simple app
+
+Create a file called `hello.js`:
+
+```js title="hello.js"
+console.log('Hello from Hakobu!');
+```
+</Step>
+
+<Step>
+### Package it into an executable
+
+Run Hakobu to produce a standalone binary. By default, it builds for your current platform:
+
+```bash
+npx @hakobu/hakobu hello.js
+```
+
+To target a specific platform and architecture, use the `--target` flag:
+
+```bash
+npx @hakobu/hakobu hello.js --target node24-linux-x64
+```
+
+Hakobu will download the appropriate patched Node.js base binary (cached in `~/.hakobu/cache/`), bundle your code into the snapshot filesystem, and produce an executable.
+</Step>
+
+<Step>
+### Run the executable
+
+The output binary has the same name as your entry file. Run it directly -- no Node.js required on the target machine:
+
+```bash
+./hello
+# Hello from Hakobu!
+```
+
+On Windows, the output is `hello.exe`:
+
+```bash
+hello.exe
+# Hello from Hakobu!
+```
+</Step>
+
+</Steps>
+
+<Callout type="info">
+  The first run may take a moment while Hakobu downloads the base binary for your target. Subsequent builds reuse the cached binary.
+</Callout>
+
+## Specifying an Output Path
+
+Use `--output` to control where the executable is written:
+
+```bash
+npx @hakobu/hakobu hello.js --output ./dist/hello
+```
+
+## Packaging a Full Project
+
+For real-world projects, point Hakobu at your `package.json` directory:
+
+```bash
+npx @hakobu/hakobu . --output ./dist/my-app
+```
+
+Hakobu reads the `"main"` or `"bin"` field from your `package.json`, resolves all dependencies, and packages everything into a single binary.
+
+## What's Next
+
+<Cards>
+  <Card title="Configuration" href="/docs/configuration" description="Configure Hakobu via package.json or CLI flags." />
+  <Card title="Build Targets" href="/docs/build/targets" description="All supported platforms, architectures, and Node versions." />
+  <Card title="Bundle Mode" href="/docs/build/bundle-mode" description="Use --bundle for TypeScript and monorepo projects." />
+  <Card title="Migration from pkg" href="/docs/guides/migration-from-pkg" description="Moving from @yao-pkg/pkg? See the differences." />
+</Cards>

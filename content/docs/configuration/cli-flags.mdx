@@ -1,0 +1,270 @@
+---
+title: CLI Flags Reference
+description: Complete reference of all hakobu CLI flags and options.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+## Usage
+
+```bash
+hakobu <project-root> [flags]
+hakobu targets
+hakobu inspect <project-root>
+hakobu doctor <project-root> [--target <spec>]
+```
+
+## Core Flags
+
+| Flag | Alias | Type | Description |
+|---|---|---|---|
+| `--target <spec>` | `-t` | `string` | Target specification, comma-separated for multi-target builds (e.g., `node24-linux-x64,node24-win-x64`). Use `all` for all published targets. Defaults to the host platform. |
+| `--output <path>` | `-o` | `string` | Output executable path (single target) or output directory (multi-target). |
+| `--entry <file>` | — | `string` | Entry file relative to the project root. Overrides the `"main"` field in package.json. |
+| `--debug` | `-d` | `boolean` | Show detailed packaging diagnostics throughout the pipeline. |
+| `--build` | `-b` | `boolean` | Force a local build of the base binary instead of downloading a prebuilt one. |
+| `--compress <algo>` | `-C` | `string` | Compress the snapshot payload. Accepted values: `Brotli`, `GZip`, or `none`. |
+| `--bytecode` | — | `boolean` | Compile JS to V8 bytecode before packaging. Opt-in; source-only mode is the default. |
+| `--options <flags>` | — | `string` | V8 flags to bake into the executable, comma-separated (e.g., `"expose-gc,max-heap-size=34"`). |
+| `--help` | `-h` | `boolean` | Show the help text. |
+| `--version` | `-v` | `boolean` | Print the Hakobu version. |
+
+## Bundle Mode Flags
+
+Bundle mode pre-compiles TypeScript and resolves dependencies with Rolldown before packaging. This is useful for TypeScript projects and monorepos.
+
+| Flag | Alias | Type | Description |
+|---|---|---|---|
+| `--bundle [name]` | — | `boolean \| string` | Enable bundle mode. Optionally pass a bundler name (default: Rolldown). |
+| `--external <mod>` | — | `string` | Keep a module external when bundling (not resolved into the bundle). Repeatable for multiple modules. |
+
+```bash
+# Bundle a TypeScript project
+hakobu ./my-ts-app --bundle --output ./dist/app
+
+# Bundle with external modules
+hakobu ./app --bundle --entry src/cli.ts --external electron --external fsevents
+```
+
+## macOS Signing Flags
+
+| Flag | Alias | Type | Description |
+|---|---|---|---|
+| `--sign-identity <id>` | — | `string` | macOS code-signing identity. Defaults to ad-hoc signing. Also settable via `HAKOBU_SIGN_IDENTITY` env var. |
+| `--notarize` | — | `boolean` | Submit the signed binary to Apple notarization. Requires `HAKOBU_APPLE_ID`, `HAKOBU_APPLE_PASSWORD`, and `HAKOBU_APPLE_TEAM_ID` environment variables. |
+
+```bash
+# Sign with a Developer ID and notarize
+hakobu . --target node24-macos-arm64 --output ./dist/app \
+  --sign-identity "Developer ID Application: My Company (TEAMID)" \
+  --notarize
+```
+
+## macOS App Bundle Flags
+
+These flags wrap the macOS output in a `.app` bundle with an `Info.plist`.
+
+| Flag | Type | Description |
+|---|---|---|
+| `--app-bundle` | `boolean` | Produce a macOS `.app` bundle instead of a raw executable. Output path becomes the `.app` directory. |
+| `--bundle-id <id>` | `string` | `CFBundleIdentifier` (e.g., `com.example.my-app`). |
+| `--bundle-version <v>` | `string` | `CFBundleVersion` (e.g., `1.2.3`). |
+| `--short-version <v>` | `string` | `CFBundleShortVersionString` (defaults to `--bundle-version`). |
+| `--display-name <n>` | `string` | `CFBundleDisplayName`. |
+| `--copyright <s>` | `string` | `NSHumanReadableCopyright`. |
+| `--macos-icon <path>` | `string` | Path to a `.icns` file for the app icon. Also configurable via `"hakobu.macos"` in package.json. |
+
+```bash
+hakobu . --target node24-macos-arm64 --output ./dist/MyApp.app \
+  --app-bundle \
+  --bundle-id com.mycompany.myapp \
+  --bundle-version 1.0.0 \
+  --display-name "My App" \
+  --macos-icon ./assets/icon.icns
+```
+
+## Windows Flags
+
+### PE Metadata (VERSIONINFO)
+
+These flags set the metadata embedded in the Windows executable file properties.
+
+| Flag | Type | Description |
+|---|---|---|
+| `--product-name <n>` | `string` | Product name shown in file properties. |
+| `--file-description <d>` | `string` | Description shown in Task Manager. |
+| `--company-name <n>` | `string` | Company or publisher name. |
+| `--file-version <v>` | `string` | File version (e.g., `1.2.3`). |
+| `--product-version <v>` | `string` | Product version (defaults to file version). |
+| `--icon <path>` | `string` | Path to a `.ico` file to embed as the application icon. |
+
+```bash
+hakobu . --target node24-win-x64 --output ./dist/app.exe \
+  --product-name "My App" \
+  --file-description "My App CLI" \
+  --company-name "My Company" \
+  --file-version "1.0.0" \
+  --icon ./assets/icon.ico
+```
+
+### Windows Code Signing
+
+| Flag | Type | Description |
+|---|---|---|
+| `--win-cert <path>` | `string` | Path to a `.pfx` or `.p12` Authenticode certificate. Also settable via `HAKOBU_WIN_CERT` env var. |
+| `--win-cert-password` | `string` | Certificate password. Also settable via `HAKOBU_WIN_CERT_PASSWORD` env var. |
+
+```bash
+hakobu . --target node24-win-x64 --output ./dist/app.exe \
+  --win-cert ./certs/code-signing.pfx \
+  --win-cert-password "$CERT_PASSWORD"
+```
+
+## Linux Flags
+
+### AppDir
+
+| Flag | Type | Description |
+|---|---|---|
+| `--appdir` | `boolean` | Wrap Linux output in an AppDir structure. Output path becomes the `.AppDir` directory. |
+| `--desktop-name <n>` | `string` | Application name in the `.desktop` file. |
+| `--desktop-comment <s>` | `string` | Short description / tooltip. |
+| `--desktop-categories <c>` | `string` | Semicolon-separated categories (e.g., `Utility;Development;`). |
+| `--desktop-terminal` | `boolean` | Mark the app as needing a terminal (default: `true`). |
+| `--no-desktop-terminal` | `boolean` | Mark the app as not needing a terminal. |
+| `--linux-icon <path>` | `string` | Path to a `.png` file for the app icon. Also configurable via `"hakobu.linux"` in package.json. |
+
+```bash
+hakobu . --target node24-linux-x64 --output ./dist/MyApp.AppDir \
+  --appdir \
+  --desktop-name "My App" \
+  --desktop-comment "A CLI tool for doing things" \
+  --desktop-categories "Utility;Development;" \
+  --linux-icon ./assets/icon.png
+```
+
+### AppImage
+
+| Flag | Type | Description |
+|---|---|---|
+| `--appimage` | `boolean` | Build an AppImage from the AppDir output. Implies `--appdir`. Requires `appimagetool` in PATH. |
+
+```bash
+hakobu . --target node24-linux-x64 --output ./dist/MyApp \
+  --appimage \
+  --desktop-name "My App" \
+  --linux-icon ./assets/icon.png
+```
+
+## Subcommands
+
+Hakobu includes diagnostic subcommands that do not package your project:
+
+| Command | Description |
+|---|---|
+| `hakobu targets` | Show all available targets and local cache status. |
+| `hakobu inspect <root>` | Analyze a project without packaging. Shows detected entry, dependencies, and assets. |
+| `hakobu doctor <root>` | Check if a project is ready to package. Flags common issues. |
+
+```bash
+hakobu targets
+hakobu inspect ./my-app
+hakobu doctor ./my-app --target node24-linux-x64
+```
+
+## Legacy Flags
+
+These flags are accepted for backward compatibility with `@yao-pkg/pkg` but emit deprecation or migration warnings.
+
+| Flag | Behavior |
+|---|---|
+| `--targets` (plural) | Accepted. Use `--target` (singular) instead. |
+| `--out-path` | Accepted. Use `--output` with a full path instead. |
+| `--config`, `-c` | Deprecated. Put config in the `"hakobu"` field of package.json. |
+
+These flags are not supported and cause an error:
+
+| Flag | Reason |
+|---|---|
+| `--no-bytecode` | Not needed. Hakobu defaults to source-only mode. Use `--bytecode` to opt in. |
+| `--public` | Not supported. Hakobu always includes source. |
+| `--public-packages` | Not supported. Hakobu always includes source. |
+| `--sea` | Not supported. Hakobu uses its own snapshot format, not Node SEA. |
+| `--no-native-build` | Not needed. Hakobu does not prebuild native addons by default. |
+| `--no-dict` | Not supported. Hakobu does not use dictionaries. |
+
+## Common Usage Examples
+
+### Basic packaging for the host platform
+
+```bash
+hakobu .
+```
+
+### Cross-compile for a specific target
+
+```bash
+hakobu . --target node24-linux-x64 --output ./dist/my-app
+```
+
+### Multi-target build
+
+```bash
+hakobu . --target node24-linux-x64,node24-win-x64,node24-macos-arm64 \
+  --output ./dist/
+```
+
+### Build all targets
+
+```bash
+hakobu . --target all --output ./dist/
+```
+
+### Bundle a TypeScript project with compression
+
+```bash
+hakobu ./my-ts-app --bundle --compress Brotli --output ./dist/app
+```
+
+### Package with V8 flags
+
+```bash
+hakobu . --options "expose-gc,max-heap-size=512" --output ./dist/app
+```
+
+### Full macOS release build
+
+```bash
+hakobu . --target node24-macos-arm64 --output ./dist/MyApp.app \
+  --app-bundle \
+  --bundle-id com.mycompany.myapp \
+  --bundle-version 1.0.0 \
+  --display-name "My App" \
+  --macos-icon ./assets/icon.icns \
+  --sign-identity "Developer ID Application: My Company (TEAMID)" \
+  --notarize
+```
+
+### Full Windows release build
+
+```bash
+hakobu . --target node24-win-x64 --output ./dist/app.exe \
+  --product-name "My App" \
+  --file-description "My App CLI" \
+  --company-name "My Company" \
+  --file-version "1.0.0" \
+  --icon ./assets/icon.ico \
+  --win-cert ./certs/signing.pfx \
+  --win-cert-password "$CERT_PASSWORD"
+```
+
+### Full Linux AppImage build
+
+```bash
+hakobu . --target node24-linux-x64 --output ./dist/MyApp \
+  --appimage \
+  --desktop-name "My App" \
+  --desktop-comment "A CLI tool" \
+  --desktop-categories "Utility;" \
+  --linux-icon ./assets/icon.png
+```
